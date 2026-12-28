@@ -16,6 +16,7 @@ A clean, full-stack web application where a diabetes patient can register, log i
 - Full CRUD for readings (date picker, 4 slot cards, add/edit form, delete confirmation)
 - Server-side validation as the source of truth with clear inline UI error messages
 - Daily, month-to-date, and previous calendar month summary reports (`highest`, `lowest`, `average` rounded to 1 decimal place, `count`) with friendly empty states
+- Month-to-date trend chart and readings-by-slot chart built with accessible SVG
 - Idempotent seed script with fictional demo data relative to today (never future dates)
 - Automated backend tests with Jest + Supertest using a separate test database
 
@@ -38,11 +39,14 @@ sweety-glucose-tracker/
 │   │   │   ├── readingsApi.js
 │   │   │   └── reportsApi.js
 │   │   ├── components/
+│   │   │   ├── BrandLogo.jsx
+│   │   │   ├── ConfirmModal.jsx
 │   │   │   ├── Navbar.jsx
 │   │   │   ├── ProtectedRoute.jsx
 │   │   │   ├── ReadingCard.jsx
 │   │   │   ├── ReadingForm.jsx
-│   │   │   └── ReportCard.jsx
+│   │   │   ├── ReportCard.jsx
+│   │   │   └── ReportCharts.jsx
 │   │   ├── context/
 │   │   │   └── AuthContext.jsx
 │   │   ├── pages/
@@ -294,23 +298,3 @@ Each report object contains `startDate`, `endDate`, `count`, `highest`, `lowest`
 *Add screenshots of the Login page, Dashboard (4 slot cards), Validation error state, and Reports page inside `docs/screenshots/` and link them here before final submission.*
 
 <!-- Example once added:
-![Dashboard](docs/screenshots/dashboard.png)
-![Reports](docs/screenshots/reports.png)
--->
-
-## Notes & Assumptions
-
-- **Local calendar dates:** Reading dates are stored as PostgreSQL `DATE` values and handled as `YYYY-MM-DD` strings in local calendar time (using `TO_CHAR` in SQL and local date formatting in JS) to prevent UTC off-by-one shifts around midnight.
-- **One user + one date + one slot = one reading:** Enforced both in backend validation and via PostgreSQL's `UNIQUE (user_id, reading_date, slot)` constraint.
-- **Maximum 4 readings per day:** The `CHECK` constraint allows only the four fixed slots (`morning`, `after_breakfast`, `after_lunch`, `after_dinner`). Together with the unique constraint, the database itself guarantees no more than 4 readings per user per day.
-- **Monthly means previous calendar month:** For example, any date in January reports the full prior December.
-- **Disclaimer:** All seeded data is fictional. This application is a take-home engineering project and is not medical advice.
-
-## What I Would Improve With More Time
-
-- Add pagination/history filtering on readings across a date range
-- Add Docker Compose for one-command PostgreSQL + backend + frontend startup
-- Add frontend tests (Vitest + React Testing Library)
-- Add optional trend charts and CSV export for reports
-- Add refresh tokens / HTTP-only cookies for enhanced session security
-- Add rate limiting on `/api/auth/*` endpoints
